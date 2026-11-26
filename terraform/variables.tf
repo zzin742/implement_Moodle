@@ -20,20 +20,21 @@ variable "vpc_cidr" {
 
 variable "ec2_instance_type" {
   description = <<-TXT
-    Tipo da instância EC2.
+    Tipo da instancia EC2. t3.micro, como o enunciado da prova pede.
 
-    O default é t3.micro, que é o que o enunciado da prova pede. Vale registrar
-    uma medição que contraria esse valor: o user_data constrói a imagem Docker
-    na própria instância, compilando nove extensões PHP, e esse build consumiu
-    bem mais que 1 GB de RAM. No apply real deste projeto a instância usada foi
-    t3.medium (2 vCPU, 4 GB) e o Moodle subiu em cerca de cinco minutos.
+    Esta descricao ja afirmou que o t3.micro provavelmente nao daria conta: o
+    user_data constroi a imagem Docker na propria instancia, compilando nove
+    extensoes PHP, e a previsao era o passo do `gd` morrer por OOM com 1 GB.
 
-    Com t3.micro o passo do `gd` é o candidato a ser morto por OOM, e o sintoma
-    engana: o `terraform apply` termina verde, a instância sobe, e só o
-    /var/log/user-data.log mostra o build interrompido.
+    A previsao estava errada, e vale registrar em vez de apagar. O apply de
+    18/11/2026 subiu com t3.micro e o Moodle respondeu em cerca de 300
+    segundos — praticamente o mesmo tempo que levou na t3.medium em 13/11. O
+    `scripts/health-check.sh` passou com exit 0 contra a instancia
+    i-067bc95ac2d5d055f.
 
-    Por isso é variável, e não constante: quem for aplicar pode subir para
-    t3.medium sem tocar no código.
+    Continua variavel porque o tamanho certo depende do uso depois do boot, e
+    nao do build: 1 GB serve para subir, mas Moodle com varios usuarios
+    simultaneos e outra conta.
   TXT
   type        = string
   default     = "t3.micro"
@@ -106,3 +107,7 @@ variable "moodle_site_name" {
   type        = string
   default     = "Moodle Challenge"
 }
+
+# Alteracao minima em terraform/** para o workflow Terraform Plan disparar
+# nesta PR e publicar o plano como comentario, que e o comportamento que o
+# enunciado da prova pede verificar.
